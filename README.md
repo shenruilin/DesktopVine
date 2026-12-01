@@ -1,71 +1,73 @@
-![Desktop Vine · 把今天敲下的字，种在桌边](docs/cover.png)
+**English** · [简体中文](README.zh-CN.md)
 
-# Desktop Vine · 桌边葡萄藤
+![Desktop Vine, a garden for Windows](docs/cover-en.png)
 
-在 Windows 任务栏上种一小块菜地。你敲键盘，葡萄就沿着屏幕边缘抽出新叶；等你停下来，园丁猫会挎着水壶巡视，有时也会自己放一会儿风筝。
+# Desktop Vine
 
-**[下载 Windows 安装包 ↓](https://github.com/shenruilin/DesktopVine/releases/latest/download/DesktopVine-Setup-x64.exe)**　·　[单文件版](https://github.com/shenruilin/DesktopVine/releases/latest/download/DesktopVine.exe)　·　[发行记录](https://github.com/shenruilin/DesktopVine/releases)　·　[English](README.en.md)
+A tiny garden that grows along your Windows taskbar as you type. Grapes climb the edge of your screen. Potatoes grow under the soil. When you take a break, the gardener cat might water a radish or let out a kite.
 
-## 放在工作桌面上，有多大？
+**[Download for Windows x64 ↓](https://github.com/shenruilin/DesktopVine/releases/latest/download/DesktopVine-Setup-x64.exe)** · [Standalone EXE](https://github.com/shenruilin/DesktopVine/releases/latest/download/DesktopVine.exe) · [Release notes](https://github.com/shenruilin/DesktopVine/releases)
 
-下面是 **1920 × 1080 Windows 实机截图**。写字板里打开了一份散步笔记。先看右下角：果篮、园丁猫和萝卜挤在任务栏上方的一小条土地里。再沿右边缘往上看，葡萄藤已经爬到了半屏高。点开图片可以按原尺寸看。
+When you open the installer, **English** is selected. Choose **简体中文** from the language menu for the Chinese setup wizard. In-game menus are in Simplified Chinese.
 
-[![Windows 写字板全屏运行，右下角的菜地紧贴任务栏，葡萄藤沿窗口右边缘向上生长](docs/windows-workspace.png)](docs/windows-workspace.png)
+## How much of the desktop does it take up?
 
-## 敲一行字，菜地会怎么回应？
+This is a **1920 × 1080 screenshot from Windows**. WordPad is open with a set of walking notes. Look just above the taskbar for the basket, cat and radish, then follow the grape leaves halfway up the right edge. Open the image to see the plants at their actual size.
 
-试着打出 `GROW VINE`。按下 **G**，一片带着 G 的小叶子就从草丛里冒出来，微微转向，飘高后淡去。两个词之间按下的空格也有自己的形状 **␣**。
+[![A real Windows desktop with a document open in WordPad and Desktop Vine growing along its right edge](docs/windows-workspace.png)](docs/windows-workspace.png)
 
-![游戏渲染动图：依次敲下 G R O W、空格和 V I N E，下方示例按键与上方飘字同步](docs/typing-leaves.gif)
+## Try typing `GROW VINE`
 
-下方键位是为演示加的对照。实际桌面上只出现菜地和飘字。写中文时，拼音用到的英文字母也能飘出来。想让桌边安静一点，可以在托盘菜单关掉 **打字飘出字母**，作物仍会随按键生长。
+Press **G** and a little leaf carrying the letter lifts out of the grass, turns and fades. Watch the gap between the two words: the space bar sends up a **␣** of its own. The cat’s front paws respond to the keystrokes too.
 
-## 三格地，可以种什么？
+![The letters in GROW VINE and a space float out of the garden as the corresponding example keys light up](docs/typing-leaves.gif)
 
-| 想看什么 | 可以种 | 值得留意的一刻 |
+The key strip is a guide added to this demo. On your desktop, only the garden and floating characters appear. You can turn off **打字飘出字母** in the tray menu and keep growing plants as you type.
+
+## Seven crops, three plots
+
+| Where to plant | Crops | What to watch for |
 | --- | --- | --- |
-| 窗边的花和果串 | 葡萄、樱桃番茄、圆叶牵牛 · 最右格 | 葡萄爬过顶角后才垂下果串；番茄的黄花后面会长出小果；牵牛开出喇叭形的花，最后能收一包种子。 |
-| 泥土里的收成 | 土豆、萝卜 · 任意格 | 土豆地上会开花，块茎却在地下膨大。萝卜先展开一圈叶子，后来才从土面露出圆肩。 |
-| 沿任务栏铺开的藤 | 西瓜、南瓜 · 任意格 | 看瓜蒂连着哪一个藤节。幼瓜会在那儿一点点变大，直到园丁猫过来摘走。 |
+| Rightmost plot | Grapes, cherry tomatoes, morning glory | Grapes turn the top corner before they hang in bunches. Tomatoes set fruit after their yellow flowers. Morning glory opens trumpet-shaped blooms and produces seed pods. |
+| Any plot | Potatoes, radishes | Potato flowers appear above ground while the tubers swell below. A radish opens a rosette of leaves before its red shoulder peeks through the soil. |
+| Any plot | Watermelons, pumpkins | The runners follow the taskbar. Look for the short stalk joining each swelling fruit to a node on the vine. |
 
-![葡萄在屏幕顶边挂果、逐渐转色的细节](docs/grape-trusses.gif)
+![Grape bunches ripen on stems along the top edge](docs/grape-trusses.gif)
 
-按住泥土一会儿，就能把菜地抬起来。下图是同一台电脑上的**实机局部截图**：地面上看见的红色圆肩，在土里连着整根萝卜。松手后土层会自己落下；单击泥土可以让它保持展开，再点一次收起。
+Hold the soil for a moment to lift the bed. This detail from the running Windows app shows how much of the radish is hidden beneath its red shoulder. Release to lower the soil; a quick click toggles it open or closed.
 
-![实机局部截图：抬起的土层中露出萝卜，园丁猫站在地面上](docs/windows-roots.png)
+![Cropped Windows screenshot of a raised bed with a radish below ground and the cat standing above it](docs/windows-roots.png)
 
-## 离开键盘后，园丁猫在忙什么？
+## Meet the gardener
 
-发呆一会儿，你可能会看见它提起小水壶，站到萝卜旁浇水；再过一会儿，它也可能抬头望着风筝。园子忙起来时，它会施肥、照料作物，收获后把果实送回筐里。有些花开放时还有小蜜蜂来访。葡萄收过一季会留下老藤，萝卜拔起后，这一格就等着下一次播种。
+During a break, the cat might carry a watering can over to a radish or look up at a kite. During the growing season it tends the plots and delivers ripe produce to the basket. Tiny bees visit some crops in bloom. Grapes keep their old wood for another season; pulling a radish makes room for a new seed.
 
-![西瓜沿藤生长，园丁猫浇水后放起风筝](docs/watermelon-idle.gif)
+![A watermelon on its vine while the gardener waters a radish and flies a kite](docs/watermelon-idle.gif)
 
-## 第一次玩，从这里开始
+## Your first garden
 
-1. **打开菜地。** 在 Windows 10 / 11 x64 上启动 Desktop Vine。初始三格是土豆、萝卜和葡萄。平时照常写作、聊天或写代码，每次按键都能推进生长。
-2. **给它找个位置。** 按下泥土后直接拖动，松手就会落回任务栏。把已长藤的菜地拖远，失去支撑的藤段会落下来；移回边缘，藤又会顺着边框往上攀。
-3. **选下一季种什么。** 右键植物或点托盘里的葡萄图标。可以修剪符合条件的侧枝、收获成熟作物，或铲除一株后重新选种。打开 **种植图鉴** 看已经出现过的真叶、花和访花记录，打开 **果实筐** 看积攒的收成。
-4. **明天接着种。** 在托盘查看今日按键数，也可以暂停计数、隐藏植物或调整登录自启。选择 **保存并退出**，下次会从同一个生长阶段接上。
+| Gesture | What happens |
+| --- | --- |
+| Launch Desktop Vine on Windows 10 or 11 x64 | Potatoes, radishes and grapes are already planted. Type in your usual apps to help them grow. |
+| Drag the soil and let go | The bed settles onto the taskbar. Established vines adjust to their new support. |
+| Right-click a plant or click the grape in the tray | Prune eligible shoots, harvest ripe crops or clear a plot to choose another crop. **种植图鉴** shows milestones and **果实筐** shows your harvest. |
+| Take a break or stop for the day | **暂停计数** pauses counting. **保存并退出** saves and exits. On your next visit, the plants resume where you left them. |
+
+You can also see today’s key count, hide the garden or change launch-at-login in the tray menu.
 
 <details>
-<summary>看看抬起和放下菜地的完整动效</summary>
+<summary>Watch the bed rise and settle back down</summary>
 
-![菜地平滑升起，地下作物显露，随后土面落回任务栏](docs/raised-bed.gif)
+![A raised bed revealing underground vegetables](docs/raised-bed.gif)
 
 </details>
 
-## 关于按键与存档
+## Keyboard input
 
-游戏通过 Windows Raw Input 在后台计算按键次数。开启飘字时，最近的英文字母和空格会在内存中短暂停留，用来绘制动画。存档只在本机，保存计数、植物、收获和偏好，不保存输入文本。**暂停计数**可从托盘菜单打开。
+Desktop Vine uses Windows Raw Input to count key presses in the background. With floating letters enabled, recent letter and space keys are briefly held in memory for the animation. The local save contains counts, crops, harvests and preferences. It does not store typed text.
 
-## 自己编译
+## Build
 
-在 Windows x64 上准备带有 `g++` 和 `windres` 的 LLVM-MinGW 工具链，用 PowerShell 运行：
+On Windows x64, put LLVM-MinGW's `g++` and `windres` on your PATH, then run `.\build.ps1` in PowerShell. The script builds `dist\DesktopVine.exe` and runs the built-in checks. To package the installer, install Inno Setup 6 and run `.\build.ps1 -Installer`. This step fetches and verifies the pinned Chinese installer translation.
 
-```powershell
-.\build.ps1
-```
-
-生成的程序在 `dist\DesktopVine.exe`。构建脚本会运行内置自检。制作安装包时安装 Inno Setup 6，再运行 `.\build.ps1 -Installer`；这一步会获取固定版本的简体中文安装向导翻译并校验 SHA-256。
-
-如果这块小菜地在你的桌面安了家，欢迎点一颗 **Star**。也欢迎带一张桌边收获的截图，到 [Issues](https://github.com/shenruilin/DesktopVine/issues) 说说你想种的下一株植物。
+If the cat earns a spot on your taskbar, a **Star** helps other people find the garden. [Share a harvest or suggest the next crop.](https://github.com/shenruilin/DesktopVine/issues)

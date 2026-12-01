@@ -9,8 +9,8 @@
 1 ICON "assets/DesktopVine.ico"
 
 1 VERSIONINFO
-FILEVERSION 0,1,0,0
-PRODUCTVERSION 0,1,0,0
+FILEVERSION 0,1,1,0
+PRODUCTVERSION 0,1,1,0
 FILEOS 0x40004
 FILETYPE 1
 BEGIN
@@ -20,11 +20,11 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "shenruilin"
       VALUE "FileDescription", "Desktop Vine - A garden for your desktop"
-      VALUE "FileVersion", "0.1.0"
+      VALUE "FileVersion", "0.1.1"
       VALUE "InternalName", "DesktopVine"
       VALUE "OriginalFilename", "DesktopVine.exe"
       VALUE "ProductName", "Desktop Vine"
-      VALUE "ProductVersion", "0.1.0"
+      VALUE "ProductVersion", "0.1.1"
     END
   END
   BLOCK "VarFileInfo"

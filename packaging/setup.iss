@@ -1,5 +1,5 @@
 #define Product "Desktop Vine"
-#define Version "0.1.0"
+#define Version "0.1.1"
 #define Repo "https://github.com/shenruilin/DesktopVine"
 [Setup]
 AppId={{30649BE5-F47C-480A-AB3B-9AA51E752165}
@@ -18,9 +18,12 @@ MinVersion=10.0.15063
 DisableProgramGroupPage=yes
 AppMutex=Local\DesktopVine.1
 WizardStyle=modern
+ShowLanguageDialog=yes
+LanguageDetectionMethod=none
+UsePreviousLanguage=no
 SetupIconFile=..\src\assets\DesktopVine.ico
 UninstallDisplayIcon={app}\DesktopVine.exe
-VersionInfoVersion=0.1.0.0
+VersionInfoVersion=0.1.1.0
 VersionInfoProductName={#Product}
 OutputDir=..\dist
 OutputBaseFilename=DesktopVine-Setup-x64
