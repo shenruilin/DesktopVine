@@ -1,16 +1,21 @@
 #pragma once
 #include <chrono>
+#include <array>
 #include <initguid.h>
 #include <uianimation.h>
 #include <wrl/client.h>
 using Microsoft::WRL::ComPtr;
 
-// Two independent timelines: botanical age, and a brief response of flexible leaves.
+using PlotAges = std::array<double,3>;
+
+// Each plot follows its own growth target. The breeze is shared by the bed.
 class GardenMotion {
     ComPtr<IUIAnimationManager> manager;
     ComPtr<IUIAnimationTransitionLibrary> transitions;
-    ComPtr<IUIAnimationVariable> age, breeze;
-    double targetAge=0, growthEnd=0, breezeEnd=0;
+    std::array<ComPtr<IUIAnimationVariable>,3> ages;
+    ComPtr<IUIAnimationVariable> breeze;
+    PlotAges targets{}, growthEnd{};
+    double breezeEnd=0;
     bool schedule(IUIAnimationVariable* track,double time,double seconds,double target){
         ComPtr<IUIAnimationStoryboard> story;
         ComPtr<IUIAnimationTransition> curve;
@@ -20,7 +25,8 @@ class GardenMotion {
             && SUCCEEDED(story->Schedule(time));
     }
 public:
-    double shown=0, phase=1;
+    PlotAges shown{};
+    double phase=1;
     bool ticking=false;
     static double now(){
         using clock=std::chrono::steady_clock;
@@ -31,17 +37,25 @@ public:
         return SUCCEEDED(CoCreateInstance(CLSID_UIAnimationManager,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&manager)))
             && SUCCEEDED(CoCreateInstance(CLSID_UIAnimationTransitionLibrary,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&transitions)));
     }
-    bool reset(double value){
+    bool pending(const PlotAges& values)const{return targets!=values;}
+    bool reset(const PlotAges& values){
         manager->AbandonAllStoryboards();
-        age.Reset();breeze.Reset();
-        targetAge=shown=value;phase=1;growthEnd=breezeEnd=0;ticking=false;
-        return SUCCEEDED(manager->CreateAnimationVariable(value,&age)) && SUCCEEDED(manager->CreateAnimationVariable(1,&breeze));
+        targets=shown=values;growthEnd={};phase=1;breezeEnd=0;ticking=false;
+        for(size_t i=0;i<ages.size();++i){
+            ages[i].Reset();
+            if(FAILED(manager->CreateAnimationVariable(values[i],&ages[i])))return false;
+        }
+        breeze.Reset();return SUCCEEDED(manager->CreateAnimationVariable(1,&breeze));
     }
-    bool sample(double time,double target,bool stir){
-        manager->Update(time);
-        age->GetValue(&shown);breeze->GetValue(&phase);
-        if(time>=growthEnd && target!=targetAge){
-            if(schedule(age.Get(),time,.42,target)){targetAge=target;growthEnd=time+.42;}
+    bool sample(double time,const PlotAges& values,bool stir){
+        manager->Update(time);breeze->GetValue(&phase);
+        bool growing=false;
+        for(size_t i=0;i<ages.size();++i){
+            ages[i]->GetValue(&shown[i]);
+            if(time>=growthEnd[i] && targets[i]!=values[i] && schedule(ages[i].Get(),time,.42,values[i])){
+                targets[i]=values[i];growthEnd[i]=time+.42;
+            }
+            growing|=time<growthEnd[i] || targets[i]!=values[i];
         }
         if(stir && time>=breezeEnd){
             ComPtr<IUIAnimationVariable> next;
@@ -49,8 +63,8 @@ public:
                 breeze=next;phase=0;breezeEnd=time+2.35;
             }
         }
-        ticking=time<growthEnd || time<breezeEnd || target!=targetAge;
+        ticking=growing || time<breezeEnd;
         return ticking;
     }
-    void close(){age.Reset();breeze.Reset();transitions.Reset();manager.Reset();}
+    void close(){for(auto& age:ages)age.Reset();breeze.Reset();transitions.Reset();manager.Reset();}
 };

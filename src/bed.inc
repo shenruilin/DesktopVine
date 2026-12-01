@@ -33,7 +33,7 @@ int slotAt(POINT pt){
         for(int i=0;i<3;i++)if(runner(garden.plots[i]) && !needsSeed(i)){
             float d=(worldX-runnerRoot(i))*runnerDirection(i);
             if(d<0 || d>runnerLength(i)+34 || std::abs(worldY-runnerFloor(worldX))>47)continue;
-            auto fruit=runnerFruitAt(i,runnerAge(i)-profiles[garden.plots[i]].firstFlower).center;
+            auto fruit=runnerFruitAt(i,displayedSeasonAge(i)-profiles[garden.plots[i]].firstFlower).center;
             float diff=std::hypot(worldX-fruit.X,worldY-fruit.Y);
             if(diff<best){best=diff;nearest=i;}
         }
@@ -274,8 +274,7 @@ void drawBed(Graphics& g){
         if(!viewport.IntersectsWith(RectF(x0+step*(i+.5f)-82,y-175,164,250)))continue;
         unsigned s=garden.plots[i];if(!vegetable(s) || needsSeed(i))continue;
         const auto& p=crop(i);
-        float age=float(seasonAge(p,s));
-        if(!p.autumnMs && motion.ticking)age=std::max(0.f,age-float(std::max(0.,inputAge()-motion.shown)));
+        float age=displayedSeasonAge(i);
         // Fit the entire plant, including its roots, in the same coordinate system.
         float fit=std::min(1.f,step/72.f);
         auto pose=g.Save();
@@ -313,7 +312,7 @@ void drawBed(Graphics& g){
         g.Restore(pose);
     }
     if(lift>.1f){
-        wchar_t label[64];swprintf(label,64,L"今日 %llu 次",static_cast<unsigned long long>(garden.today));
+        wchar_t label[64];swprintf(label,64,tr(L"Today: %llu", L"今日 %llu 次"),static_cast<unsigned long long>(garden.today));
         Font font(L"Microsoft YaHei UI",10,FontStyleRegular,UnitPixel);
         SolidBrush ink(Color(BYTE(240*lift),255,248,222)),shadow(Color(BYTE(210*lift),62,42,27));
         g.DrawString(label,-1,&font,PointF(x0+5,h-13),&shadow);

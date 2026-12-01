@@ -7,7 +7,7 @@ try {
     try {
         & windres -I src src/art.rc -O coff -o $obj
         if ($LASTEXITCODE) { throw "Resource compilation failed." }
-        & g++ -std=c++17 -Os -s -static -municode -mwindows src/main.cpp $obj -o "$out/DesktopVine.exe" -lgdiplus -lgdi32 -lshell32 -ladvapi32 -luser32 -lshlwapi -lole32 -luuid -lshcore
+        & g++ -std=c++17 -Os -s -static -municode -mwindows src/main.cpp $obj -o "$out/DesktopVine.exe" -lcomctl32 -lgdiplus -lgdi32 -lshell32 -ladvapi32 -luser32 -lshlwapi -lole32 -luuid -lshcore
         if ($LASTEXITCODE) { throw "C++ compilation failed." }
     } finally {
         if (Test-Path -LiteralPath $obj) { Remove-Item -LiteralPath $obj }

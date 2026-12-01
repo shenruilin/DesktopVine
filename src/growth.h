@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cmath>
+#include "language.h"
 
 enum Species : unsigned { Grape, Tomato, Potato, MorningGlory, Radish, Watermelon=7, Pumpkin, SpeciesCount };
 // IDs 5 and 6 are part of the version 4 on-disk layout.
@@ -16,18 +17,19 @@ struct Plant {
     uint64_t seasonStart = 0, woodAge = 0;
 };
 struct Profile {
-    const wchar_t *name, *produce;
+    BilingualText name;
+    const wchar_t *unit, *units, *zhUnit;
     int firstLeaf, interval, firstFlower, ripening, nextBloom;
 };
 constexpr Profile profiles[] = {
-    {L"葡萄",L"串葡萄",55,80,55+12*80,900,750},
-    {L"樱桃番茄",L"串番茄",45,62,45+7*62,620,360},
-    {L"土豆",L"窝土豆",20,65,20+7*65,520,0},
-    {L"圆叶牵牛",L"包种子",50,74,50+9*74,450,330},
-    {L"萝卜",L"根萝卜",28,54,280,440,0},
+    {{L"Grape",L"葡萄"},L"bunch",L"bunches",L"串葡萄",55,80,55+12*80,900,750},
+    {{L"Cherry tomato",L"樱桃番茄"},L"cluster",L"clusters",L"串番茄",45,62,45+7*62,620,360},
+    {{L"Potato",L"土豆"},L"harvest",L"harvests",L"窝土豆",20,65,20+7*65,520,0},
+    {{L"Morning glory",L"圆叶牵牛"},L"seed packet",L"seed packets",L"包种子",50,74,50+9*74,450,330},
+    {{L"Radish",L"萝卜"},L"radish",L"radishes",L"根萝卜",28,54,280,440,0},
     {},{}, // retired IDs keep older plot selections readable
-    {L"西瓜",L"个西瓜",28,49,440,650,0},
-    {L"南瓜",L"个南瓜",32,58,510,740,0}
+    {{L"Watermelon",L"西瓜"},L"melon",L"melons",L"个西瓜",28,49,440,650,0},
+    {{L"Pumpkin",L"南瓜"},L"pumpkin",L"pumpkins",L"个南瓜",32,58,510,740,0}
 };
 enum class Task : uint32_t { Rest, Feed, Mist, Pick, Sow, Water };
 struct FarmWork {
@@ -99,27 +101,27 @@ inline void advanceAutumn(Plant& p,unsigned s,uint32_t elapsed){
 }
 inline const wchar_t* stage(const Plant& p,unsigned s) {
     if(p.autumnMs){
-        if(s==Radish)return L"拔萝卜";
-        if(p.autumnMs<6000)return L"采后渐黄";
-        if(p.autumnMs<20500)return L"落叶";
-        return s==Grape?L"老藤休眠":s==Potato?L"种薯休眠":L"留种过冬";
+        if(s==Radish)return tr(L"Lifting the radish", L"拔萝卜");
+        if(p.autumnMs<6000)return tr(L"Yellowing after harvest", L"采后渐黄");
+        if(p.autumnMs<20500)return tr(L"Dropping leaves", L"落叶");
+        return s==Grape?tr(L"Dormant vine", L"老藤休眠"):s==Potato?tr(L"Dormant seed potato", L"种薯休眠"):tr(L"Overwintering as seed", L"留种过冬");
     }
-    if(s==Grape && p.woodAge && !leafCount(p,s))return L"春芽萌动";
+    if(s==Grape && p.woodAge && !leafCount(p,s))return tr(L"Spring buds emerging", L"春芽萌动");
     if(s==Radish){
         auto age=seasonAge(p,s);
-        if(age>=unsigned(boltAge(s)+340))return L"留种 · 结荚";
-        if(age>=unsigned(boltAge(s)+180))return L"留种 · 开花";
-        if(age>=unsigned(boltAge(s)))return L"留种 · 抽薹";
-        if(ripe(p,s))return L"可收获";
-        if(p.age>=bloomAt(p,s))return L"肉质根膨大";
+        if(age>=unsigned(boltAge(s)+340))return tr(L"Seed crop · forming pods", L"留种 · 结荚");
+        if(age>=unsigned(boltAge(s)+180))return tr(L"Seed crop · flowering", L"留种 · 开花");
+        if(age>=unsigned(boltAge(s)))return tr(L"Seed crop · bolting", L"留种 · 抽薹");
+        if(ripe(p,s))return tr(L"Ready to harvest", L"可收获");
+        if(p.age>=bloomAt(p,s))return tr(L"Root swelling", L"肉质根膨大");
     }
-    if(ripe(p,s))return s==Potato?L"块茎可挖":s==MorningGlory?L"蒴果成熟":L"果实成熟";
+    if(ripe(p,s))return s==Potato?tr(L"Ready to dig", L"块茎可挖"):s==MorningGlory?tr(L"Ripe seed pods", L"蒴果成熟"):tr(L"Ripe fruit", L"果实成熟");
     if(p.age>=bloomAt(p,s)) {
-        if(p.age-bloomAt(p,s)<(s==Potato?potatoBloomDuration:s==MorningGlory?380:100))return L"开花";
-        return s==Potato?L"地上结浆果 · 地下块茎膨大":s==MorningGlory?L"蒴果发育":L"幼果发育";
+        if(p.age-bloomAt(p,s)<(s==Potato?potatoBloomDuration:s==MorningGlory?380:100))return tr(L"Flowering", L"开花");
+        return s==Potato?tr(L"Berries forming · tubers swelling", L"地上结浆果 · 地下块茎膨大"):s==MorningGlory?tr(L"Seed pods developing", L"蒴果发育"):tr(L"Young fruit developing", L"幼果发育");
     }
-    if(runner(s) && leafCount(p,s)>2)return L"沿地伸蔓";
-    if(leafCount(p,s)>1)return L"枝叶生长";
-    if(leafCount(p,s))return L"第一片真叶";
-    return s==Potato?L"种薯出芽":L"子叶展开";
+    if(runner(s) && leafCount(p,s)>2)return tr(L"Sending out runners", L"沿地伸蔓");
+    if(leafCount(p,s)>1)return tr(L"Growing shoots and leaves", L"枝叶生长");
+    if(leafCount(p,s))return tr(L"First true leaf", L"第一片真叶");
+    return s==Potato?tr(L"Seed potato sprouting", L"种薯出芽"):tr(L"Seed leaves opening", L"子叶展开");
 }

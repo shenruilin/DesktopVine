@@ -8,16 +8,11 @@ int runnerDirection(int slot){
     if(std::min(x,w-x)>.38f*w)return slot==1?1:-1;
     return x<w*.5f?1:-1;
 }
-float runnerAge(int slot){
-    const Plant& p=crop(slot);auto s=garden.plots[slot];
-    double lag=motion.ticking && !p.autumnMs?std::max(0.,inputAge()-motion.shown):0.;
-    return float(std::max(0.,double(seasonAge(p,s))-lag));
-}
 float runnerReach(int slot){
     float root=runnerRoot(slot);
     return std::max(0.f,std::min(430.f+slot*50.f,(runnerDirection(slot)>0?width/scale-root:root)-12.f));
 }
-float runnerLength(int slot){return std::min(runnerReach(slot),std::max(0.f,runnerAge(slot)-30)*.84f);}
+float runnerLength(int slot){return std::min(runnerReach(slot),std::max(0.f,displayedSeasonAge(slot)-30)*.84f);}
 float runnerLeafDistance(int slot,int n){return 5+n*19.f+8*runnerVariation(slot,n+140);}
 float runnerFruitDistance(int slot){
     // Spacing the three plots also separates fruit when several runners share one edge.
@@ -110,7 +105,7 @@ void drawAttachedFruit(Graphics& g,int slot,float elapsed){
 }
 void drawRunnerLeaves(Graphics& g,int slot){
     unsigned s=garden.plots[slot];const auto& p=crop(slot);
-    float age=runnerAge(slot),length=runnerLength(slot),decay=ease(p.autumnMs/float(seasonEndMs));
+    float age=displayedSeasonAge(slot),length=runnerLength(slot),decay=ease(p.autumnMs/float(seasonEndMs));
     float fade=1-decay;int dir=runnerDirection(slot);auto root=runnerPoint(slot,0);
     float breeze=std::sin(float(motion.phase)*3.14159f);
     float seed=ease(age/25.f)*(1-ease((age-140)/160));
@@ -164,7 +159,7 @@ void drawRunnerLeaves(Graphics& g,int slot){
 void drawRunnerFlowersAndFruit(Graphics& g,int slot){
     const Plant& p=crop(slot);if(p.autumnMs)return;
     unsigned s=garden.plots[slot];int dir=runnerDirection(slot);
-    float length=runnerLength(slot),elapsed=runnerAge(slot)-profiles[s].firstFlower;
+    float length=runnerLength(slot),elapsed=displayedSeasonAge(slot)-profiles[s].firstFlower;
     float dist=runnerFruitDistance(slot);if(elapsed<=0 || length<dist*.55f)return;
     float open=ease(elapsed/55)*(1-ease((elapsed-146)/85));
     // The earlier flower is staminate. The later flower sits above a swelling ovary.

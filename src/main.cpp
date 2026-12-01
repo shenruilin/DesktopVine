@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <windowsx.h>
 #include <shellapi.h>
+#include <commctrl.h>
 #include <shellscalingapi.h>
 #include <shlwapi.h>
 #include <memory>
@@ -33,7 +34,16 @@ Plant& crop(int slot){
     unsigned s=garden.plots[slot];
     return trained(s)?garden.plants[s]:garden.vegetables[slot];
 }
-double inputAge(){return trained(garden.plots[2])?double(crop(2).age):double(garden.presses);}
+PlotAges plotAges(){
+    PlotAges ages{};
+    for(int i=0;i<3;i++)if(garden.plots[i]!=Empty)ages[i]=double(crop(i).age);
+    return ages;
+}
+float displayedSeasonAge(int slot){
+    const Plant& p=crop(slot);
+    double age=p.autumnMs?double(p.lastCrop):motion.ticking?motion.shown[slot]:double(p.age);
+    return float(std::max(0.,age-double(p.seasonStart)));
+}
 void rollDay(){SYSTEMTIME t;GetLocalTime(&t);DWORD d=t.wYear*10000+t.wMonth*100+t.wDay;
     if(d!=garden.day){garden.day=d;garden.today=0;}}
 float bedWidth=182,lift=0,liftStart=0,liftTarget=0;
@@ -48,6 +58,23 @@ int width, height;
 bool dirty;
 NOTIFYICONDATAW tray{sizeof(tray)};
 const wchar_t* key = StateKey;
+
+Language loadLanguage(){
+    wchar_t value[32]{};DWORD size=sizeof(value);
+    LSTATUS status=RegGetValueW(HKEY_CURRENT_USER,key,L"Language",RRF_RT_REG_SZ,nullptr,value,&size);
+    // Older installers recorded the selection only in their uninstall entry.
+    if(status==ERROR_FILE_NOT_FOUND && key==StateKey){
+        constexpr wchar_t previousSetup[]=L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{30649BE5-F47C-480A-AB3B-9AA51E752165}_is1";
+        size=sizeof(value);
+        status=RegGetValueW(HKEY_CURRENT_USER,previousSetup,L"Inno Setup: Language",RRF_RT_REG_SZ,nullptr,value,&size);
+    }
+    return status==ERROR_SUCCESS && wcscmp(value,L"chinesesimp")==0?Language::SimplifiedChinese:Language::English;
+}
+bool saveLanguage(Language choice){
+    const wchar_t* value=choice==Language::English?L"english":L"chinesesimp";
+    return RegSetKeyValueW(HKEY_CURRENT_USER,key,L"Language",REG_SZ,value,
+                           DWORD((wcslen(value)+1)*sizeof(wchar_t)))==ERROR_SUCCESS;
+}
 
 bool load(Garden& value) {
     DWORD size = sizeof(value);
@@ -487,7 +514,7 @@ void refresh() {
 
 }
 void tooltip() {
-    rollDay();swprintf(tray.szTip,128,L"桌边菜畦 · 今日 %llu 次按键%ls",static_cast<unsigned long long>(garden.today),garden.paused?L" · 已暂停":L"");
+    rollDay();swprintf(tray.szTip,128,tr(garden.today==1?L"Desktop Vine · %llu key press today%ls":L"Desktop Vine · %llu key presses today%ls", L"桌边菜畦 · 今日 %llu 次按键%ls"),static_cast<unsigned long long>(garden.today),garden.paused?tr(L" · Paused", L" · 已暂停"):L"");
     Shell_NotifyIconW(NIM_MODIFY,&tray);
 }
 ULONGLONG autumnTick;
@@ -505,49 +532,75 @@ void armSeasonClock(){
         SetTimer(host,3,20,nullptr);
     }
 }
-void menu() {
+std::wstring harvestSummary(unsigned species,uint64_t count){
+    const auto& p=profiles[species];
+    std::wstring entry=p.name.get();
+    entry+=tr(L" · ",L"　");entry+=std::to_wstring(count);
+    if(language==Language::English){entry+=L" ";entry+=count==1?p.unit:p.units;}
+    else entry+=p.zhUnit;
+    return entry;
+}
+int gardenDialog(const wchar_t* title,const wchar_t* message,bool confirm=false){
+    TASKDIALOG_BUTTON choices[]={{IDYES,tr(L"Remove plant",L"铲除植物")},{IDCANCEL,tr(L"Cancel",L"取消")}};
+    TASKDIALOG_BUTTON ok{IDOK,tr(L"OK",L"确定")};
+    TASKDIALOGCONFIG config{};config.cbSize=sizeof(config);config.hwndParent=host;
+    config.dwFlags=TDF_ALLOW_DIALOG_CANCELLATION;config.pszWindowTitle=title;config.pszContent=message;
+    config.pButtons=confirm?choices:&ok;config.cButtons=confirm?2:1;config.nDefaultButton=confirm?IDCANCEL:IDOK;
+    int result=IDCANCEL;
+    TaskDialogIndirect(&config,&result,nullptr,nullptr);return result;
+}
+HMENU gardenMenu() {
     HMENU m=CreatePopupMenu();
     AppendMenuW(m,MF_STRING|MF_GRAYED,0,tray.szTip);
     HMENU album=CreatePopupMenu();
     for(int slot=0;slot<3;slot++){
         HMENU actions=CreatePopupMenu();
-        auto species=garden.plots[slot];std::wstring caption=slot==0?L"左格 · ":slot==1?L"中格 · ":L"右格 · ";
-        caption+=species==Empty?L"待播种":profiles[species].name;
+        auto species=garden.plots[slot];std::wstring caption=slot==0?tr(L"Left plot · ", L"左格 · "):slot==1?tr(L"Middle plot · ", L"中格 · "):tr(L"Right plot · ", L"右格 · ");
+        caption+=species==Empty?tr(L"Empty plot", L"待播种"):profiles[species].name.get();
         if(species==Empty){
             for(unsigned s:cropsAvailable)if(allowed(slot,s))
-                AppendMenuW(actions,MF_STRING,100+slot*16+s,profiles[s].name);
+                AppendMenuW(actions,MF_STRING,100+slot*16+s,profiles[s].name.get());
         }else{
-            AppendMenuW(actions,MF_GRAYED,0,needsSeed(slot)?L"等待小猫播种":stage(crop(slot),species));
-            AppendMenuW(actions,MF_STRING|(ripe(crop(slot),species)?0:MF_GRAYED),100+slot*16+8,L"收获");
-            if(trained(species))AppendMenuW(actions,MF_STRING|(canTrim(crop(slot),species)?0:MF_GRAYED),100+slot*16+9,L"修剪侧枝");
-            AppendMenuW(actions,MF_STRING,100+slot*16+10,L"铲除这株…");
+            AppendMenuW(actions,MF_GRAYED,0,needsSeed(slot)?tr(L"Waiting for the cat to sow", L"等待小猫播种"):stage(crop(slot),species));
+            AppendMenuW(actions,MF_STRING|(ripe(crop(slot),species)?0:MF_GRAYED),100+slot*16+8,tr(L"Harvest", L"收获"));
+            if(trained(species))AppendMenuW(actions,MF_STRING|(canTrim(crop(slot),species)?0:MF_GRAYED),100+slot*16+9,tr(L"Prune side shoots", L"修剪侧枝"));
+            AppendMenuW(actions,MF_STRING,100+slot*16+10,tr(L"Remove plant…", L"铲除这株…"));
         }
         AppendMenuW(m,MF_POPUP,reinterpret_cast<UINT_PTR>(actions),caption.c_str());
         if(slot==menuSlot)SetMenuDefaultItem(m,slot+1,TRUE);
     }
     for(unsigned s:cropsAvailable){
         const auto& history=garden.history(s);
-        std::wstring entry=std::wstring(profiles[s].name)+L"　"+std::to_wstring(history.crops)+profiles[s].produce;
-        if(history.milestones&1)entry+=L"　✓ 真叶";
-        if(history.milestones&2)entry+=vegetable(s)&&s!=Potato?L"　✓ 成形":L"　✓ 初花";
-        if(history.milestones&4)entry+=L"　✓ 访花";
-        if(history.cuts)entry+=L"　✓ 修剪";
+        std::wstring entry=harvestSummary(s,history.crops);
+        if(history.milestones&1)entry+=tr(L"  ✓ True leaves", L"　✓ 真叶");
+        if(history.milestones&2)entry+=vegetable(s)&&s!=Potato?tr(L"  ✓ Root formed", L"　✓ 成形"):tr(L"  ✓ First bloom", L"　✓ 初花");
+        if(history.milestones&4)entry+=tr(L"  ✓ Bee visit", L"　✓ 访花");
+        if(history.cuts)entry+=tr(L"  ✓ Pruned", L"　✓ 修剪");
         AppendMenuW(album,MF_GRAYED,0,entry.c_str());
     }
-    AppendMenuW(m,MF_POPUP,reinterpret_cast<UINT_PTR>(album),L"种植图鉴");
+    AppendMenuW(m,MF_POPUP,reinterpret_cast<UINT_PTR>(album),tr(L"Garden journal", L"种植图鉴"));
     HMENU basket=CreatePopupMenu();
     for(unsigned s:cropsAvailable){
-        std::wstring stock=std::wstring(profiles[s].name)+L"　"+std::to_wstring(garden.stock(s))+profiles[s].produce;
+        std::wstring stock=harvestSummary(s,garden.stock(s));
         AppendMenuW(basket,MF_GRAYED,0,stock.c_str());
     }
-    AppendMenuW(m,MF_POPUP,reinterpret_cast<UINT_PTR>(basket),L"果实筐");
+    AppendMenuW(m,MF_POPUP,reinterpret_cast<UINT_PTR>(basket),tr(L"Harvest basket", L"果实筐"));
     AppendMenuW(m,MF_SEPARATOR,0,nullptr);
-    AppendMenuW(m,MF_STRING,1,garden.paused?L"继续生长":L"暂停计数");
-    AppendMenuW(m,MF_STRING,2,garden.hidden?L"显示葡萄藤":L"隐藏葡萄藤");
-    AppendMenuW(m,MF_STRING|(autoStart()?MF_CHECKED:0),3,L"登录 Windows 时启动");
-    AppendMenuW(m,MF_STRING|(peekPinned?MF_CHECKED:0),6,L"查看地下作物");
-    AppendMenuW(m,MF_STRING|(placement.letters?MF_CHECKED:0),5,L"打字飘出字母");
-    AppendMenuW(m,MF_STRING,4,L"保存并退出");
+    AppendMenuW(m,MF_STRING,1,garden.paused?tr(L"Resume counting", L"继续生长"):tr(L"Pause counting", L"暂停计数"));
+    AppendMenuW(m,MF_STRING,2,garden.hidden?tr(L"Show garden", L"显示葡萄藤"):tr(L"Hide garden", L"隐藏葡萄藤"));
+    AppendMenuW(m,MF_STRING|(autoStart()?MF_CHECKED:0),3,tr(L"Launch at sign-in", L"登录 Windows 时启动"));
+    AppendMenuW(m,MF_STRING|(peekPinned?MF_CHECKED:0),6,tr(L"Show underground crops", L"查看地下作物"));
+    AppendMenuW(m,MF_STRING|(placement.letters?MF_CHECKED:0),5,tr(L"Floating letters", L"打字飘出字母"));
+    HMENU languages=CreatePopupMenu();
+    AppendMenuW(languages,MF_STRING,7,tr(L"English",L"英语"));
+    AppendMenuW(languages,MF_STRING,8,tr(L"Simplified Chinese",L"简体中文"));
+    CheckMenuRadioItem(languages,7,8,language==Language::English?7:8,MF_BYCOMMAND);
+    AppendMenuW(m,MF_POPUP,reinterpret_cast<UINT_PTR>(languages),tr(L"Language",L"语言"));
+    AppendMenuW(m,MF_STRING,4,tr(L"Save and exit", L"保存并退出"));
+    return m;
+}
+void menu() {
+    HMENU m=gardenMenu();
     POINT p;GetCursorPos(&p);SetForegroundWindow(host);
     int cmd=TrackPopupMenu(m,TPM_RETURNCMD|TPM_RIGHTBUTTON,p.x,p.y,0,host,nullptr);
     DestroyMenu(m);PostMessageW(host,WM_NULL,0,0);
@@ -564,8 +617,7 @@ void menu() {
                     ++garden.stock(s);
             }
             if(action==9)trim(crop(slot),s);
-            if(action==10 && MessageBoxW(host,L"铲除这一株并腾出种植格？已收获的记录会保留。",profiles[s].name,
-                                        MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION)==IDYES){
+            if(action==10 && gardenDialog(profiles[s].name.get(),tr(L"Remove this plant to free up the plot? Your harvest record will be kept.", L"铲除这一株并腾出种植格？已收获的记录会保留。"),true)==IDYES){
                 if(garden.work.slot==unsigned(slot))stopTask();
                 if(bee.slot==slot)bee.slot=-1;
                 garden.work.seedMask&=~(1u<<slot);garden.work.pestMask&=~(1u<<slot);
@@ -579,20 +631,50 @@ void menu() {
             }
         }
     }
+    if(cmd==7 || cmd==8){
+        Language choice=cmd==7?Language::English:Language::SimplifiedChinese;
+        if(!saveLanguage(choice)){
+            gardenDialog(tr(L"Desktop Vine",L"桌边葡萄藤"),tr(L"Could not save the language preference.",L"无法保存语言设置。"));
+            return;
+        }
+        language=choice;SetWindowTextW(host,tr(L"Desktop Vine",L"桌边葡萄藤"));tooltip();refresh();
+    }
     if(cmd==6){peekPinned=!peekPinned;PostMessageW(host,MoveBed,peekPinned,0);}
     if(cmd==5){placement.letters=!placement.letters;clearLetters();writePlacement();refresh();}
     if(cmd==1 || cmd==2)clearLetters();
     if(cmd==1)garden.paused=!garden.paused;
     if(cmd==2)garden.hidden=!garden.hidden;
-    if(cmd==3 && !setAuto(!autoStart()))MessageBoxW(host,L"无法修改当前用户的启动设置。",L"桌边葡萄藤",MB_OK);
+    if(cmd==3 && !setAuto(!autoStart()))gardenDialog(tr(L"Desktop Vine", L"桌边葡萄藤"),tr(L"Could not change the sign-in setting for this user.", L"无法修改当前用户的启动设置。"));
     if(cmd==4){DestroyWindow(host);return;}
     if(cmd==1||cmd==2||cmd>=10){
         if(garden.plots[2]!=Grape && garden.plots[2]!=MorningGlory)settling.clear();
-        stopFrames();catResponse={};motion.reset(inputAge());save();refresh();tooltip();armSeasonClock();armEmployee();
+        stopFrames();catResponse={};motion.reset(plotAges());save();refresh();tooltip();armSeasonClock();armEmployee();
     }
 }
-void countKey(const RAWKEYBOARD& keyboard){
-    if(garden.paused || (keyboard.Flags&RI_KEY_BREAK))return;
+// Raw Input repeats make events while a key is held. Track only keys that
+// are currently down, separately per device and per extended scan code.
+struct HeldKey { HANDLE device; unsigned code; };
+std::vector<HeldKey> heldKeys;
+void releaseKeyboard(HANDLE device){
+    heldKeys.erase(std::remove_if(heldKeys.begin(),heldKeys.end(),[device](const HeldKey& k){return k.device==device;}),heldKeys.end());
+}
+bool firstKeyDown(HANDLE device,const RAWKEYBOARD& k){
+    if(k.MakeCode==KEYBOARD_OVERRUN_MAKE_CODE){releaseKeyboard(device);return false;}
+    if(k.VKey==255 || !k.VKey)return false;
+    // Pause can arrive as an E1 pulse with no corresponding break.
+    if(k.VKey==VK_PAUSE && (k.Flags&RI_KEY_E1))return !(k.Flags&RI_KEY_BREAK);
+    unsigned code=k.MakeCode?k.MakeCode:0x10000u+k.VKey;
+    code|=unsigned(k.Flags&(RI_KEY_E0|RI_KEY_E1))<<17;
+    auto same=std::find_if(heldKeys.begin(),heldKeys.end(),[&](const HeldKey& h){return h.device==device && h.code==code;});
+    if(k.Flags&RI_KEY_BREAK){
+        if(same!=heldKeys.end())heldKeys.erase(same);
+        return false;
+    }
+    if(same!=heldKeys.end())return false;
+    heldKeys.push_back({device,code});return true;
+}
+void countKey(const RAWKEYBOARD& keyboard,HANDLE device=nullptr){
+    if(!firstKeyDown(device,keyboard) || garden.paused)return;
     lastTyping=GardenMotion::now();kite.recall();
     rollDay();++garden.today;++garden.presses;
     for(int slot=0;slot<3;slot++){
@@ -603,7 +685,7 @@ void countKey(const RAWKEYBOARD& keyboard){
     if(!garden.hidden){catResponse.key();scheduleWork();startFrames();}
     if(!garden.hidden)emitLetter(keyboard.VKey,GardenMotion::now());
     if(!garden.hidden && !motion.ticking){
-        motion.sample(GardenMotion::now(),inputAge(),true);
+        motion.sample(GardenMotion::now(),plotAges(),true);
         startFrames();
     }
     if(!dirty){dirty=true;SetTimer(host,1,2000,nullptr);}
@@ -621,11 +703,17 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp) {
             frameTimer=armDeadline();
         }
         return 0;
+    case WM_INPUT_DEVICE_CHANGE:
+        if(wp==GIDC_REMOVAL)releaseKeyboard(reinterpret_cast<HANDLE>(lp));
+        return 0;
+    case WM_POWERBROADCAST:
+        if(wp==PBT_APMRESUMEAUTOMATIC)heldKeys.clear();
+        break;
     case WM_INPUT:{
         RAWINPUT raw{};UINT bytes=sizeof(raw);
         if(GetRawInputData((HRAWINPUT)lp,RID_INPUT,&raw,&bytes,sizeof(RAWINPUTHEADER))!=UINT(-1)
             && raw.header.dwType==RIM_TYPEKEYBOARD){
-            countKey(raw.data.keyboard);
+            countKey(raw.data.keyboard,raw.header.hDevice);
         }
         break;
     }
@@ -659,7 +747,7 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp) {
             }
             if(garden.work.seedMask && !garden.paused)scheduleWork();
             autumnTick=now;
-            if(!seasonAnimating()){motion.reset(inputAge());armSeasonClock();}
+            if(!seasonAnimating()){motion.reset(plotAges());armSeasonClock();}
             if(!dirty){dirty=true;SetTimer(host,1,2000,nullptr);}
             refresh();
         }
@@ -676,8 +764,9 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp) {
             }
             bool contact=before.task!=garden.work.task || before.picked!=garden.work.picked ||
                          (before.ms<pickTime && garden.work.ms>=pickTime);
-            bool plantFrame=motion.ticking || hadLetters || lettersAlive(now);
-            if(plantFrame)motion.sample(now,inputAge(),inputAge()>motion.shown+.5);
+            const auto ages=plotAges();
+            bool plantFrame=motion.pending(ages) || motion.ticking || hadLetters || lettersAlive(now);
+            if(plantFrame)motion.sample(now,ages,now-lastTyping<.2);
             static double lastScene=-1;
             // Foliage and bee can share a less frequent pass. On the frames
             // between, only the cat's small transparent surface is repainted.
@@ -700,7 +789,7 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp) {
         liftStart=lift;liftTarget=wp?1.f:0.f;liftTick=GetTickCount64();SetTimer(hwnd,4,16,nullptr);return 0;
     case BrushLeaves:
         if(!garden.paused && !garden.hidden && !plant().autumnMs){
-            motion.sample(GardenMotion::now(),inputAge(),true);startFrames();
+            motion.sample(GardenMotion::now(),plotAges(),true);startFrames();
         }
         return 0;
     case PlantMenu: menu();return 0;
@@ -718,31 +807,33 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int) {
     HANDLE mutex=CreateMutexW(nullptr,FALSE,test?L"Local\\DesktopVine.Verify":L"Local\\DesktopVine.1");
     if(!mutex||GetLastError()==ERROR_ALREADY_EXISTS)return 0;
     if(test)key=L"Software\\DesktopVine.Verification";
+    language=loadLanguage();
     if(!test)readPlacement();
     bool first=!load(garden);
     if(!test){readFlowerSite();readCane();}
     if(first)garden.seed=GetTickCount()^GetCurrentProcessId();
     ULONG_PTR token;GdiplusStartupInput startup;
     if(FAILED(CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED)) || !motion.init()
-       || !motion.reset(inputAge())
+       || !motion.reset(plotAges())
        || GdiplusStartup(&token,&startup,nullptr)!=Ok
        || !loadArt(instance,101,288,192,art) || !loadArt(instance,102,384,384,leafArt) || !prepareLeaves() || !loadArt(instance,103,384,256,bedArt) || !loadArt(instance,104,256,128,rosetteArt) || !loadArt(instance,105,288,192,gardenerArt) || !loadArt(instance,106,192,192,morningArt) || !loadArt(instance,107,1088,64,catHeads) || !loadArt(instance,108,384,192,runnerArt) || !prepareCat() || !prepareTurf())return 1;
     WNDCLASSW wc{};wc.hInstance=instance;wc.hIcon=LoadIconW(instance,MAKEINTRESOURCEW(1));wc.lpfnWndProc=proc;wc.lpszClassName=L"DeskVineHost";
     RegisterClassW(&wc);
-    host=CreateWindowW(wc.lpszClassName,L"桌边葡萄藤",WS_POPUP,0,0,0,0,nullptr,nullptr,instance,nullptr);
+    host=CreateWindowW(wc.lpszClassName,tr(L"Desktop Vine", L"桌边葡萄藤"),WS_POPUP,0,0,0,0,nullptr,nullptr,instance,nullptr);
     wc.lpfnWndProc=DefWindowProcW;wc.lpszClassName=L"DeskVineArt";RegisterClassW(&wc);
     auto strip=[&](){return CreateWindowExW(WS_EX_LAYERED|WS_EX_TRANSPARENT|WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW,
          wc.lpszClassName,L"",WS_POPUP,0,0,0,0,nullptr,nullptr,instance,nullptr);};
     side=strip();top=strip();ground=strip();helper=strip();
-    RAWINPUTDEVICE keyboard{1,6,RIDEV_INPUTSINK,host};
+    RAWINPUTDEVICE keyboard{1,6,RIDEV_INPUTSINK|RIDEV_DEVNOTIFY,host};
     if(!host||!side||!top||!ground||!helper||!RegisterRawInputDevices(&keyboard,1,sizeof(keyboard)))return 2;
     if(test){
+        auto primaryAge=[](double value){auto ages=plotAges();ages[2]=value;return ages;};
         garden.plots[2]=Grape;garden.active=Grape;garden.presses=12345; garden.plants[Grape].age=12345;garden.hidden=0;
-        motion.reset(12300);double t=GardenMotion::now();
-        motion.sample(t,12345,true);motion.sample(t+.21,12345,false);
-        bool playing=motion.shown>12300 && motion.shown<12345;
-        motion.sample(t+3,12345,false);
-        playing=playing && !motion.ticking && std::abs(motion.shown-12345)<.001;
+        motion.reset(primaryAge(12300));double t=GardenMotion::now();
+        motion.sample(t,primaryAge(12345),true);motion.sample(t+.21,primaryAge(12345),false);
+        bool playing=motion.shown[2]>12300 && motion.shown[2]<12345;
+        motion.sample(t+3,primaryAge(12345),false);
+        playing=playing && !motion.ticking && std::abs(motion.shown[2]-12345)<.001;
         refresh();
         struct OldGarden { DWORD version,seed;uint64_t presses;DWORD paused,hidden; };
         OldGarden legacy{1,98765,321,1,0};
@@ -769,12 +860,12 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int) {
             sample.age=bloomAt(sample,s)+config.ripening;
             lifecycle &= harvest(sample,s) && sample.crops==2;
         }
-        garden.active=Potato;motion.reset(750);float potatoMiddle=shootLength();
-        motion.reset(1350);lifecycle &= shootLength()>potatoMiddle+20;
-        garden.active=Grape;motion.reset(grapeFlowerAge);
+        garden.active=Potato;motion.reset(primaryAge(750));float potatoMiddle=shootLength();
+        motion.reset(primaryAge(1350));lifecycle &= shootLength()>potatoMiddle+20;
+        garden.active=Grape;motion.reset(primaryAge(grapeFlowerAge));
         lifecycle &= shootLength()>=grapeClusterDistance()
                   && shootPoint(grapeClusterDistance()).Y<20 && route()-upright()>width/scale*.50f;
-        motion.reset(12345);
+        motion.reset(primaryAge(12345));
         lifecycle &= sideArea.contains({work.right-15,work.bottom-4}) && !sideArea.contains({work.left,work.top});
 
         lifecycle &= !allowed(0,Grape) && !allowed(1,MorningGlory) && allowed(2,Grape)
@@ -842,9 +933,9 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int) {
         ok &= !peekPinned && liftTarget==0;
         auto priorGrape=plant();
         garden.plants[Grape].seasonStart=6000;garden.plants[Grape].woodAge=2400;
-        motion.reset(6500);
+        motion.reset(primaryAge(6500));
         ok &= grapeWoodAge()==6500 && shootPoint(0).Y>surfaceY()+6 && shootPoint(0).Y<soilBottom();
-        garden.plants[Grape]=priorGrape;motion.reset(inputAge());
+        garden.plants[Grape]=priorGrape;motion.reset(plotAges());
         rollDay();auto today=garden.today,total=garden.presses,radishAge=crop(0).age,grapeAge=crop(2).age;
         RAWKEYBOARD space{};space.VKey=VK_SPACE;garden.paused=0;garden.hidden=0;placement.letters=1;clearLetters();
         countKey(space);space.Flags=RI_KEY_BREAK;countKey(space);
@@ -869,7 +960,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int) {
         assignTask(Task::Feed,1);auto ageBefore=crop(1).age;advanceWork(jobDuration);ok &= crop(1).age==ageBefore+6;
         garden.work.pestMask=2;assignTask(Task::Mist,1);advanceWork(jobDuration);ok &= garden.work.pestMask==0;
         garden.plots[2]=MorningGlory;garden.active=MorningGlory;
-        crop(2).age=profiles[MorningGlory].firstFlower+100;motion.reset(inputAge());bee={};scheduleWork();
+        crop(2).age=profiles[MorningGlory].firstFlower+100;motion.reset(plotAges());bee={};scheduleWork();
         ok &= visitingSeason(2) && bee.slot==2;
         advanceWork(1150);ok &= (crop(2).milestones&4)!=0;
         // Interleaved strokes preserve position at the instant of the next key.
@@ -879,7 +970,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int) {
         ok &= std::abs(split.hand[0].x-smooth.hand[0].x)<.001f;
         for(int i=0;i<200;i++)smooth.step(.016f);ok &= !smooth.active();
         garden.plots[2]=Grape;garden.active=Grape;
-        crop(2).age=grapeFlowerAge+4000;motion.reset(inputAge());assignTask(Task::Pick,2);
+        crop(2).age=grapeFlowerAge+4000;motion.reset(plotAges());assignTask(Task::Pick,2);
         bool longClimb=CatRoute().length()>225;
         stepEmployee(.25);ok &= !longClimb || garden.work.ms<200;
         auto footBefore=employeeFoot();stepEmployee(.016);auto footAfter=employeeFoot();
@@ -936,7 +1027,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int) {
         width=1200;height=650;scale=1;lift=0;bedWidth=192;placement.x=.89f;placement.y=1;
         for(unsigned s:{unsigned(Watermelon),unsigned(Pumpkin)}){
             garden=Garden{};garden.plots[0]=s;garden.plots[1]=s;garden.plots[2]=Empty;
-            auto& p=crop(0);p.age=profiles[s].firstFlower+70;motion.reset(inputAge());
+            auto& p=crop(0);p.age=profiles[s].firstFlower+70;motion.reset(plotAges());
             ok &= allowed(0,s) && allowed(1,s) && allowed(2,s) && visitingSeason(0) && !ripe(p,s);
             stroll={};auto home=employeeFoot();stroll.begin();stepEmployee(1.35);
             auto walked=employeeFoot();ok &= stroll.active() && walked.X>home.X+3 && garden.presses==0;
@@ -976,6 +1067,46 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int) {
         idleTurn=0;idleActivity(36);kite.step(2);ok &= kite.active && kite.reach()>.99f;
         kite.recall();kite.step(.25f);ok &= kite.reach()>0 && kite.reach()<1;
         kite.step(.35f);ok &= !kite.active;
+        // Replaying a held space produces one press per keyboard; releasing
+        // it permits an immediate second tap, with no debounce interval.
+        garden=Garden{};garden.hidden=1;heldKeys.clear();rollDay();
+        RAWKEYBOARD keyEvent{};keyEvent.VKey=VK_SPACE;keyEvent.MakeCode=0x39;
+        HANDLE kb1=reinterpret_cast<HANDLE>(1),kb2=reinterpret_cast<HANDLE>(2);
+        for(int i=0;i<31;i++)countKey(keyEvent,kb1);
+        ok &= garden.today==1 && garden.presses==1 && crop(2).age==1;
+        countKey(keyEvent,kb2);keyEvent.Flags=RI_KEY_BREAK;countKey(keyEvent,kb1);
+        keyEvent.Flags=0;countKey(keyEvent,kb1);
+        ok &= garden.presses==3 && crop(0).age==3 && crop(1).age==3;
+        releaseKeyboard(kb2);garden.paused=1;countKey(keyEvent,kb2);
+        garden.paused=0;countKey(keyEvent,kb2);ok &= garden.presses==3;
+        keyEvent.Flags=RI_KEY_BREAK;countKey(keyEvent,kb2);keyEvent.Flags=0;countKey(keyEvent,kb2);
+        ok &= garden.presses==4;heldKeys.clear();
+        // An idle fertilizer contact starts the vine timeline on that frame.
+        // Adjacent crops stay still, and the next tap only adds one unit.
+        garden.hidden=0;crop(0).age=100;crop(1).age=200;crop(2).age=300;
+        // Earlier animation checks advanced their manager three seconds into the future.
+        motion.close();if(!motion.init() || !motion.reset(plotAges()))return 3;
+        clearLetters();catResponse={};bee={};stroll={};kite={};
+        assignTask(Task::Feed,2);advanceWork(pickTime);startFrames();
+        ok &= plotAges()[2]==306 && motion.pending(plotAges()) && garden.presses==4;
+        SendMessageW(host,WM_TIMER,2,0);
+        ok &= motion.ticking && !motion.pending(plotAges()) && motion.shown[0]==100 && motion.shown[1]==200;
+        motion.sample(GardenMotion::now()+1.,plotAges(),false);
+        ok &= std::abs(motion.shown[2]-306.)<.001 && displayedSeasonAge(0)==100;
+        countKey(keyEvent,kb1);ok &= plotAges()[2]==307 && garden.presses==5;
+        // Exercise the installer preference through the same registry reader and
+        // menu builder as the normal startup path, including harvested quantities.
+        RegDeleteKeyValueW(HKEY_CURRENT_USER,key,L"Language");ok &= loadLanguage()==Language::English;
+        for(Language choice:{Language::English,Language::SimplifiedChinese}){
+            ok &= saveLanguage(choice);language=loadLanguage();ok &= language==choice;
+            bool en=choice==Language::English;tooltip();
+            HMENU entries=gardenMenu();wchar_t caption[96]{};
+            GetMenuStringW(entries,4,caption,96,MF_BYCOMMAND);DestroyMenu(entries);
+            ok &= wcscmp(caption,en?L"Save and exit":L"保存并退出")==0
+               && harvestSummary(Grape,1)==(en?L"Grape · 1 bunch":L"葡萄　1串葡萄")
+               && harvestSummary(Grape,2)==(en?L"Grape · 2 bunches":L"葡萄　2串葡萄")
+               && wcscmp(stage(Plant{},Potato),en?L"Seed potato sprouting":L"种薯出芽")==0;
+        }
         RegDeleteKeyW(HKEY_CURRENT_USER,key);return ok?0:3;
     }
     animationClock=CreateWaitableTimerExW(nullptr,nullptr,CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,TIMER_MODIFY_STATE|SYNCHRONIZE);
@@ -985,7 +1116,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int) {
     tray.uFlags=NIF_MESSAGE|NIF_ICON|NIF_TIP;tray.hIcon=static_cast<HICON>(LoadImageW(instance,MAKEINTRESOURCEW(1),IMAGE_ICON,
         GetSystemMetrics(SM_CXSMICON),GetSystemMetrics(SM_CYSMICON),LR_SHARED));
     Shell_NotifyIconW(NIM_ADD,&tray);tooltip();
-    if(first){if(!setAuto(true))MessageBoxW(host,L"未能启用登录自启，可在托盘菜单重试。",L"桌边葡萄藤",MB_OK);save();}
+    if(first){if(!setAuto(true))gardenDialog(tr(L"Desktop Vine", L"桌边葡萄藤"),tr(L"Could not enable launch at sign-in. You can try again in the tray menu.", L"未能启用登录自启，可在托盘菜单重试。"));save();}
     refresh();
     save();
     armSeasonClock();armEmployee();scheduleMidnight();SetTimer(host,9,6500,nullptr);

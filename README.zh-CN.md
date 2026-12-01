@@ -8,7 +8,7 @@
 
 **[下载 Windows 安装包 ↓](https://github.com/shenruilin/DesktopVine/releases/latest/download/DesktopVine-Setup-x64.exe)**　·　[单文件版](https://github.com/shenruilin/DesktopVine/releases/latest/download/DesktopVine.exe)　·　[发行记录](https://github.com/shenruilin/DesktopVine/releases)
 
-打开安装包时，语言选择框默认选中 **English**。在下拉菜单选择 **简体中文** 即可使用中文安装向导。游戏内菜单为简体中文。
+打开安装包时，语言选择框默认选中 **English**。在下拉菜单选择 **简体中文** 后，安装向导和游戏都会使用中文。之后也可以在托盘菜单的 **语言** 中切换。
 
 ## 放在工作桌面上，有多大？
 
@@ -22,7 +22,7 @@
 
 ![游戏渲染动图：依次敲下 G R O W、空格和 V I N E，下方示例按键与上方飘字同步](docs/typing-leaves.gif)
 
-下方键位是为演示加的对照。实际桌面上只出现菜地和飘字。写中文时，拼音用到的英文字母也能飘出来。想让桌边安静一点，可以在托盘菜单关掉 **打字飘出字母**，作物仍会随按键生长。
+按住同一个键只计一次，松开再按才会再次计数。下方键位是为演示加的对照。实际桌面上只出现菜地和飘字。写中文时，拼音用到的英文字母也能飘出来。想让桌边安静一点，可以在托盘菜单关掉 **打字飘出字母**，作物仍会随按键生长。
 
 ## 三格地，可以种什么？
 

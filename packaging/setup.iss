@@ -1,5 +1,5 @@
 #define Product "Desktop Vine"
-#define Version "0.1.1"
+#define Version "0.1.2"
 #define Repo "https://github.com/shenruilin/DesktopVine"
 [Setup]
 AppId={{30649BE5-F47C-480A-AB3B-9AA51E752165}
@@ -23,7 +23,7 @@ LanguageDetectionMethod=none
 UsePreviousLanguage=no
 SetupIconFile=..\src\assets\DesktopVine.ico
 UninstallDisplayIcon={app}\DesktopVine.exe
-VersionInfoVersion=0.1.1.0
+VersionInfoVersion=0.1.2.0
 VersionInfoProductName={#Product}
 OutputDir=..\dist
 OutputBaseFilename=DesktopVine-Setup-x64
@@ -34,6 +34,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "chinesesimp"; MessagesFile: "{#ChineseMessages}"
 [Files]
 Source: "..\dist\DesktopVine.exe"; DestDir: "{app}"; Flags: ignoreversion
+[Registry]
+Root: HKCU; Subkey: "Software\DesktopVine"; ValueType: string; ValueName: "Language"; ValueData: "{language}"
 [Icons]
 Name: "{autoprograms}\Desktop Vine"; Filename: "{app}\DesktopVine.exe"
 [Run]

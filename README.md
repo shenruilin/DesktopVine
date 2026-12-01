@@ -8,7 +8,7 @@ A tiny garden that grows along your Windows taskbar as you type. Grapes climb th
 
 **[Download for Windows x64 ↓](https://github.com/shenruilin/DesktopVine/releases/latest/download/DesktopVine-Setup-x64.exe)** · [Standalone EXE](https://github.com/shenruilin/DesktopVine/releases/latest/download/DesktopVine.exe) · [Release notes](https://github.com/shenruilin/DesktopVine/releases)
 
-When you open the installer, **English** is selected. Choose **简体中文** from the language menu for the Chinese setup wizard. In-game menus are in Simplified Chinese.
+When you open the installer, **English** is selected. Choose **简体中文** to use Chinese in both the installer and the game. You can switch later under **Language** in the tray menu.
 
 ## How much of the desktop does it take up?
 
@@ -22,7 +22,7 @@ Press **G** and a little leaf carrying the letter lifts out of the grass, turns 
 
 ![The letters in GROW VINE and a space float out of the garden as the corresponding example keys light up](docs/typing-leaves.gif)
 
-The key strip is a guide added to this demo. On your desktop, only the garden and floating characters appear. You can turn off **打字飘出字母** in the tray menu and keep growing plants as you type.
+Holding down a key counts once until you release it. The key strip is a guide added to this demo. On your desktop, only the garden and floating characters appear. You can turn off **Floating letters** in the tray menu and keep growing plants as you type.
 
 ## Seven crops, three plots
 
@@ -50,8 +50,8 @@ During a break, the cat might carry a watering can over to a radish or look up a
 | --- | --- |
 | Launch Desktop Vine on Windows 10 or 11 x64 | Potatoes, radishes and grapes are already planted. Type in your usual apps to help them grow. |
 | Drag the soil and let go | The bed settles onto the taskbar. Established vines adjust to their new support. |
-| Right-click a plant or click the grape in the tray | Prune eligible shoots, harvest ripe crops or clear a plot to choose another crop. **种植图鉴** shows milestones and **果实筐** shows your harvest. |
-| Take a break or stop for the day | **暂停计数** pauses counting. **保存并退出** saves and exits. On your next visit, the plants resume where you left them. |
+| Right-click a plant or click the grape in the tray | Prune eligible shoots, harvest ripe crops or clear a plot to choose another crop. **Garden journal** shows milestones and **Harvest basket** shows your harvest. |
+| Take a break or stop for the day | **Pause counting** pauses counting. **Save and exit** saves and exits. On your next visit, the plants resume where you left them. |
 
 You can also see today’s key count, hide the garden or change launch-at-login in the tray menu.
 

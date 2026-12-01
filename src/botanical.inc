@@ -31,7 +31,7 @@ float nodeDistance(int n){
     return 12+n*(garden.active==Tomato?12.f:16.f)+noise(850+n)*3;
 }
 double visibleAge(){
-    return std::max(0.,(plant().autumnMs?double(plant().lastCrop):motion.shown)-double(plant().seasonStart));
+    return std::max(0.,(plant().autumnMs?double(plant().lastCrop):motion.shown[2])-double(plant().seasonStart));
 }
 int nodesAt(double age){
     const auto& v=profiles[garden.active];
@@ -314,8 +314,8 @@ void morningFlowers(Graphics& g,float end,float elapsed){
 void reproductiveGrowth(Graphics& g,float end){
     auto& p=plant();unsigned s=garden.active;
     uint64_t bloom=bloomAt(p,s);
-    if(p.autumnMs || motion.shown<double(bloom))return;
-    double elapsed=motion.shown-double(bloom);
+    if(p.autumnMs || motion.shown[2]<double(bloom))return;
+    double elapsed=motion.shown[2]-double(bloom);
     if(s==Grape){grapeTrusses(g,end,elapsed);return;}
     if(s==MorningGlory){morningFlowers(g,end,float(elapsed));return;}
     bool tomato=s==Tomato;
@@ -444,7 +444,7 @@ void draw(Graphics& g){
         }
     }
     if(nodes>=5 && s!=Potato){
-        float length=p.cuts?std::min(16.f,std::max(0.f,float(motion.shown-p.lastTrim))*16/260):std::clamp((end-nodeDistance(4))*.5f,0.f,16.f);
+        float length=p.cuts?std::min(16.f,std::max(0.f,float(motion.shown[2]-p.lastTrim))*16/260):std::clamp((end-nodeDistance(4))*.5f,0.f,16.f);
         auto root=shootPoint(nodeDistance(4));auto bud=offset(root,3.85f,length);
         line(g,Color(BYTE(255*stemAlpha),123,144,71),1.f,root,bud);
         if(length>0)autumnLeaf(bud,length*.72f,3.7f,1007,ease(length/16),42);
