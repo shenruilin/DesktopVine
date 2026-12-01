@@ -1,0 +1,16 @@
+/dist/
+/*.exe
+/*.gif
+!/watermelon-idle.gif
+!/raised-bed.gif
+!/grape-trusses.gif
+/*.png
+!/grape.png
+!/foliage.png
+!/bed.png
+!/rosette.png
+!/gardener.png
+!/morning.png
+!/cat-turn.png
+!/gourds.png
+*.obj

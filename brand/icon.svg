@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="enamel" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#426e59"/><stop offset="1" stop-color="#193e35"/></linearGradient>
+    <linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#e2eab3"/><stop offset="1" stop-color="#96bd73"/></linearGradient>
+    <radialGradient id="berry" cx=".33" cy=".27" r=".84"><stop stop-color="#edb7ca"/><stop offset=".42" stop-color="#c183aa"/><stop offset="1" stop-color="#89567c"/></radialGradient>
+  </defs>
+  <rect x="9" y="12" width="238" height="235" rx="59" fill="#18392f"/>
+  <rect x="10" y="7" width="236" height="229" rx="58" fill="url(#enamel)"/>
+  <rect x="18" y="15" width="220" height="213" rx="51" fill="none" stroke="#d4e0ad" stroke-opacity=".21" stroke-width="2"/>
+  <path d="M124 115Q129 79 160 53" fill="none" stroke="#edce91" stroke-width="8" stroke-linecap="round"/>
+  <path d="M131 93C129 62 105 48 75 48Q74 91 123 98Z" fill="url(#leaf)"/>
+  <path d="M143 78Q163 53 192 65Q178 95 145 86Z" fill="url(#leaf)"/>
+  <path d="M91 61Q108 74 123 89" fill="none" stroke="#7a9d65" stroke-width="3" stroke-linecap="round"/>
+  <g fill="url(#berry)" stroke="#3b4c44" stroke-width="3">
+    <circle cx="128" cy="183" r="19"/><circle cx="110" cy="153" r="23"/><circle cx="147" cy="154" r="24"/>
+    <circle cx="91" cy="124" r="24"/><circle cx="163" cy="125" r="24"/><circle cx="127" cy="117" r="26"/>
+  </g>
+  <path d="M118 107q3-4 8-4M82 116q3-3 6-3" fill="none" stroke="#f7d6dc" stroke-linecap="round" stroke-width="4"/>
+</svg>
