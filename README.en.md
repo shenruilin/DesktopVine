@@ -6,22 +6,57 @@ A tiny garden that grows along your Windows taskbar as you type. Grapes climb th
 
 **[Download for Windows x64 ↓](https://github.com/shenruilin/DesktopVine/releases/latest/download/DesktopVine-Setup-x64.exe)** · [Standalone EXE](https://github.com/shenruilin/DesktopVine/releases/latest/download/DesktopVine.exe) · [Release notes](https://github.com/shenruilin/DesktopVine/releases) · [简体中文](README.md)
 
+## How much of the desktop does it take up?
+
+This is a **1920 × 1080 screenshot from Windows**. WordPad is open with a set of walking notes. Look just above the taskbar for the basket, cat and radish, then follow the grape leaves halfway up the right edge. Open the image to see the plants at their actual size.
+
+[![A real Windows desktop with a document open in WordPad and Desktop Vine growing along its right edge](docs/windows-workspace.png)](docs/windows-workspace.png)
+
+## Try typing `GROW VINE`
+
+Press **G** and a little leaf carrying the letter lifts out of the grass, turns and fades. Watch the gap between the two words: the space bar sends up a **␣** of its own. The cat’s front paws respond to the keystrokes too.
+
+![The letters in GROW VINE and a space float out of the garden as the corresponding example keys light up](docs/typing-leaves.gif)
+
+The key strip is a guide added to this demo. On your desktop, only the garden and floating characters appear. You can turn off **打字飘出字母** in the tray menu and keep growing plants as you type.
+
+## Seven crops, three plots
+
+| Where to plant | Crops | What to watch for |
+| --- | --- | --- |
+| Rightmost plot | Grapes, cherry tomatoes, morning glory | Grapes turn the top corner before they hang in bunches. Tomatoes set fruit after their yellow flowers. Morning glory opens trumpet-shaped blooms and produces seed pods. |
+| Any plot | Potatoes, radishes | Potato flowers appear above ground while the tubers swell below. A radish opens a rosette of leaves before its red shoulder peeks through the soil. |
+| Any plot | Watermelons, pumpkins | The runners follow the taskbar. Look for the short stalk joining each swelling fruit to a node on the vine. |
+
+![Grape bunches ripen on stems along the top edge](grape-trusses.gif)
+
+Hold the soil for a moment to lift the bed. This detail from the running Windows app shows how much of the radish is hidden beneath its red shoulder. Release to lower the soil; a quick click toggles it open or closed.
+
+![Cropped Windows screenshot of a raised bed with a radish below ground and the cat standing above it](docs/windows-roots.png)
+
+## Meet the gardener
+
+During a break, the cat might carry a watering can over to a radish or look up at a kite. During the growing season it tends the plots and delivers ripe produce to the basket. Tiny bees visit some crops in bloom. Grapes keep their old wood for another season; pulling a radish makes room for a new seed.
+
 ![A watermelon on its vine while the gardener waters a radish and flies a kite](watermelon-idle.gif)
 
 ## Your first garden
 
 | Gesture | What happens |
 | --- | --- |
-| Type in any app | Your plants grow. Space counts too. |
-| Hold the soil, then release | Lift the bed for a peek at roots and tubers, then lower it. |
-| Drag the soil and let go | The bed settles back onto the taskbar. Established vines adjust to their new support. |
-| Right-click a plant or click the grape in the system tray | Pick crops, replant, see the harvest basket or turn off floating letters and launch at login. |
+| Launch Desktop Vine on Windows 10 or 11 x64 | Potatoes, radishes and grapes are already planted. Type in your usual apps to help them grow. |
+| Drag the soil and let go | The bed settles onto the taskbar. Established vines adjust to their new support. |
+| Right-click a plant or click the grape in the tray | Prune eligible shoots, harvest ripe crops or clear a plot to choose another crop. **种植图鉴** shows milestones and **果实筐** shows your harvest. |
+| Take a break or stop for the day | **暂停计数** pauses counting. **保存并退出** saves and exits. On your next visit, the plants resume where you left them. |
 
-Plant grapes, cherry tomatoes or morning glory in the rightmost plot. Potatoes, radishes, watermelons and pumpkins can grow in any of the three plots. The garden saves locally and resumes at the same stage on your next visit. The game menus are in Simplified Chinese. **暂停计数** pauses counting and **保存并退出** saves and exits.
+The game menus are in Simplified Chinese. You can also see today’s key count, hide the garden or change launch-at-login in the tray menu.
 
-| Grapes ripening along the screen edge | A look under the soil |
-| --- | --- |
-| ![Grape bunches attached to the canopy](grape-trusses.gif) | ![A raised bed revealing underground vegetables](raised-bed.gif) |
+<details>
+<summary>Watch the bed rise and settle back down</summary>
+
+![A raised bed revealing underground vegetables](raised-bed.gif)
+
+</details>
 
 ## Keyboard input
 
