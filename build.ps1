@@ -5,9 +5,9 @@ try {
     $out = (New-Item -ItemType Directory -Force dist).FullName
     $obj = Join-Path $env:TEMP ("DesktopVine-" + [guid]::NewGuid() + ".obj")
     try {
-        & windres art.rc -O coff -o $obj
+        & windres -I src src/art.rc -O coff -o $obj
         if ($LASTEXITCODE) { throw "Resource compilation failed." }
-        & g++ -std=c++17 -Os -s -static -municode -mwindows main.cpp $obj -o "$out/DesktopVine.exe" -lgdiplus -lgdi32 -lshell32 -ladvapi32 -luser32 -lshlwapi -lole32 -luuid -lshcore
+        & g++ -std=c++17 -Os -s -static -municode -mwindows src/main.cpp $obj -o "$out/DesktopVine.exe" -lgdiplus -lgdi32 -lshell32 -ladvapi32 -luser32 -lshlwapi -lole32 -luuid -lshcore
         if ($LASTEXITCODE) { throw "C++ compilation failed." }
     } finally {
         if (Test-Path -LiteralPath $obj) { Remove-Item -LiteralPath $obj }

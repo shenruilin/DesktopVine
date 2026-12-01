@@ -1,12 +1,12 @@
-101 RCDATA "grape.png"
-102 RCDATA "foliage.png"
-103 RCDATA "bed.png"
-104 RCDATA "rosette.png"
-105 RCDATA "gardener.png"
-106 RCDATA "morning.png"
-107 RCDATA "cat-turn.png"
-108 RCDATA "gourds.png"
-1 ICON "brand/DesktopVine.ico"
+101 RCDATA "assets/grape.png"
+102 RCDATA "assets/foliage.png"
+103 RCDATA "assets/bed.png"
+104 RCDATA "assets/rosette.png"
+105 RCDATA "assets/gardener.png"
+106 RCDATA "assets/morning.png"
+107 RCDATA "assets/cat-turn.png"
+108 RCDATA "assets/gourds.png"
+1 ICON "assets/DesktopVine.ico"
 
 1 VERSIONINFO
 FILEVERSION 0,1,0,0

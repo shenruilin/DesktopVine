@@ -28,7 +28,7 @@ The key strip is a guide added to this demo. On your desktop, only the garden an
 | Any plot | Potatoes, radishes | Potato flowers appear above ground while the tubers swell below. A radish opens a rosette of leaves before its red shoulder peeks through the soil. |
 | Any plot | Watermelons, pumpkins | The runners follow the taskbar. Look for the short stalk joining each swelling fruit to a node on the vine. |
 
-![Grape bunches ripen on stems along the top edge](grape-trusses.gif)
+![Grape bunches ripen on stems along the top edge](docs/grape-trusses.gif)
 
 Hold the soil for a moment to lift the bed. This detail from the running Windows app shows how much of the radish is hidden beneath its red shoulder. Release to lower the soil; a quick click toggles it open or closed.
 
@@ -38,7 +38,7 @@ Hold the soil for a moment to lift the bed. This detail from the running Windows
 
 During a break, the cat might carry a watering can over to a radish or look up at a kite. During the growing season it tends the plots and delivers ripe produce to the basket. Tiny bees visit some crops in bloom. Grapes keep their old wood for another season; pulling a radish makes room for a new seed.
 
-![A watermelon on its vine while the gardener waters a radish and flies a kite](watermelon-idle.gif)
+![A watermelon on its vine while the gardener waters a radish and flies a kite](docs/watermelon-idle.gif)
 
 ## Your first garden
 
@@ -54,7 +54,7 @@ The game menus are in Simplified Chinese. You can also see today’s key count, 
 <details>
 <summary>Watch the bed rise and settle back down</summary>
 
-![A raised bed revealing underground vegetables](raised-bed.gif)
+![A raised bed revealing underground vegetables](docs/raised-bed.gif)
 
 </details>
 
