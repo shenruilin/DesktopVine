@@ -10,6 +10,16 @@
 
 打开安装包时，语言选择框默认选中 **English**。在下拉菜单选择 **简体中文** 后，安装向导和游戏都会使用中文。之后也可以在托盘菜单的 **语言** 中切换。
 
+### 验证下载文件
+
+从同一个 [GitHub Release](https://github.com/shenruilin/DesktopVine/releases/latest) 下载安装包或单文件版，同时下载 `SHA256SUMS.txt`。在下载目录打开 PowerShell，运行下面的命令，把结果和校验文件中对应文件名的值比较。验证单文件版时，将命令中的文件名换成 `DesktopVine.exe`。
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\DesktopVine-Setup-x64.exe
+```
+
+如果校验值不一致，请丢弃该文件并重新下载。v0.1.2 的可执行文件尚未签名。SHA-256 一致说明下载文件与发布页的校验值一致。Windows 使用 Authenticode 签名验证发布者身份。
+
 ## 放在工作桌面上，有多大？
 
 下面是 **1920 × 1080 Windows 实机截图**。写字板里打开了一份散步笔记。先看右下角：果篮、园丁猫和萝卜挤在任务栏上方的一小条土地里。再沿右边缘往上看，葡萄藤已经爬到了半屏高。点开图片可以按原尺寸看。
@@ -73,3 +83,7 @@
 生成的程序在 `dist\DesktopVine.exe`。构建脚本会运行内置自检。制作安装包时安装 Inno Setup 6，再运行 `.\build.ps1 -Installer`；这一步会获取固定版本的简体中文安装向导翻译并校验 SHA-256。
 
 如果这块小菜地在你的桌面安了家，欢迎点一颗 **Star**。也欢迎带一张桌边收获的截图，到 [Issues](https://github.com/shenruilin/DesktopVine/issues) 说说你想种的下一株植物。
+
+## 许可证
+
+Desktop Vine 的应用源码、构建与打包脚本采用 [GNU 通用公共许可证第 3 版](LICENSE)（`GPL-3.0-only`）。`src/assets/` 中的游戏美术和图标，以及 `docs/` 中的截图、动图和封面，适用各自的授权，未纳入这次 GPL 授权。构建时获取的 Inno Setup 语言文件沿用上游授权条款。

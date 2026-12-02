@@ -10,6 +10,16 @@ A tiny garden that grows along your Windows taskbar as you type. Grapes climb th
 
 When you open the installer, **English** is selected. Choose **简体中文** to use Chinese in both the installer and the game. You can switch later under **Language** in the tray menu.
 
+### Verify your download
+
+Download the installer or standalone EXE and `SHA256SUMS.txt` from the same [GitHub release](https://github.com/shenruilin/DesktopVine/releases/latest). From the download folder, run the command below and compare the result with the line for that file in `SHA256SUMS.txt`. For the standalone version, use `DesktopVine.exe` in the command.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\DesktopVine-Setup-x64.exe
+```
+
+If the hashes differ, discard the file and download it again. The v0.1.2 binaries are unsigned. A matching SHA-256 confirms that the download matches the release checksum. Windows uses an Authenticode signature to verify publisher identity.
+
 ## How much of the desktop does it take up?
 
 This is a **1920 × 1080 screenshot from Windows**. WordPad is open with a set of walking notes. Look just above the taskbar for the basket, cat and radish, then follow the grape leaves halfway up the right edge. Open the image to see the plants at their actual size.
@@ -71,3 +81,7 @@ Desktop Vine uses Windows Raw Input to count key presses in the background. With
 On Windows x64, put LLVM-MinGW's `g++` and `windres` on your PATH, then run `.\build.ps1` in PowerShell. The script builds `dist\DesktopVine.exe` and runs the built-in checks. To package the installer, install Inno Setup 6 and run `.\build.ps1 -Installer`. This step fetches and verifies the pinned Chinese installer translation.
 
 If the cat earns a spot on your taskbar, a **Star** helps other people find the garden. [Share a harvest or suggest the next crop.](https://github.com/shenruilin/DesktopVine/issues)
+
+## License
+
+Desktop Vine's application source and build and packaging scripts are licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). Game artwork and icons in `src/assets/`, along with screenshots, GIFs, and cover art in `docs/`, are outside this grant. The Inno Setup language file fetched by the build keeps its upstream terms.
